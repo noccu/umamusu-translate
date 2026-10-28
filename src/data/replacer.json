@@ -118,7 +118,7 @@
     },
     {
         "comment": "Correct SI value-unit formatting.",
-        "re": "(\\d+) ?(m?[mg]){1,2}(?=\\W)",
+        "re": "(?-i:(\\d+) ?(m?[mg]){1,2}(?=\\W))",
         "repl": "\\1 \\2"
     }
 ]

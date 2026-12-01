@@ -115,6 +115,7 @@ Daitaku Helios | Complete | [LotoDS]
 Daiwa Scarlet | Complete | [XiantheMiguel] (commissioned by AhriParty)
 Daiichi Ruby | Complete | [Riersa]
 Daring Heart | Complete | [LotoDS]
+Daring Tact | Complete | [LotoDS]
 Dream Journey | Complete | [LotoDS]
 Duramente | Complete | [LotoDS]
 Durandal | Complete | [LotoDS]

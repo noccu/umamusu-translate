@@ -21,22 +21,44 @@ def extract(db: sqlite3.Connection, stmt: str, savePath: Path, dt=False):
         print(f"File not found, creating new: {savePath}")
         oldData = None
     transferExisting = DataTransfer(oldData) if dt else None
-    newData = dict()
+    use_new_systxt_fmt = "character_system_text" in savePath.parts
+    if use_new_systxt_fmt:
+        newData = []
+        stmt = stmt.replace("DISTINCT", "DISTINCT voice_id,")
+        if oldData:
+            oldData.version = TranslationFile.latestVersion
+            oldData.data["type"] = "systext"
+    else:
+        newData = {}
     cur = db.execute(stmt)
 
     for row in cur:
-        jpVal = row[0]
-        enVal = oldData.textBlocks.get(jpVal, "") if oldData else ""
+        jpVal = row[1 if use_new_systxt_fmt else 0]
+        if oldData:
+            if oldData.version > TranslationFile.ver_offset_mdb:
+                enVal = oldData.textBlocks.get(jpVal, "")
+            else:
+                assert use_new_systxt_fmt
+                tgt_block = oldData.textBlocks.find("idx", str(row[0])) or oldData.textBlocks.find("idx", row[0])
+                enVal = tgt_block.get("enText", "")
+        else:
+            enVal = ""
         if transferExisting and enVal == "":
             lookupBlock = {"jpText": jpVal, "enText": enVal}
             transferExisting(lookupBlock)
             enVal = lookupBlock.get("enText", "")
-        newData[jpVal] = enVal
+        if use_new_systxt_fmt:
+            newData.append({"jpText": jpVal, "enText": enVal, "idx": str(row[0])})
+        else:
+            newData[jpVal] = enVal
     if oldData:
         oldData.textBlocks = newData
         oldData.save()
     else:
-        o = {'version': 101, 'type': "mdb", 'lineLength': 0, 'text': newData}
+        if use_new_systxt_fmt:
+            o = {'version': 6, 'type': "systext", "char_id": stmt[-5:-1],'lineLength': 0, 'text': newData}
+        else:
+            o = {'version': 101, 'type': "mdb", 'lineLength': 0, 'text': newData}
         utils.writeJson(savePath, o)
 
 

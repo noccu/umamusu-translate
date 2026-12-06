@@ -165,7 +165,7 @@ def replace(text: str, mode, extra_rep=False):
         )
         # Fix digit formatting
         text = re.sub(
-            r"(?:\d+,)+",
+            r"(?:\d+[,'](?! ))+",
             lambda m: re.sub(r"[,']", " ", m[0]),
             text
         )
